@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gulf Imports June '26 Closeout</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            background: #f9f9f9;
+            border-bottom: 3px solid #00b4d8;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-left: 5px solid #00b4d8;
+        }
+        
+        .metric-card h3 {
+            color: #333;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #00b4d8;
+            margin-bottom: 8px;
+        }
+        
+        .metric-subtitle {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        .chart-section {
+            padding: 40px;
+        }
+        
+        .chart-section h2 {
+            color: #1a1a1a;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #00b4d8;
+            padding-bottom: 10px;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        
+        .footer {
+            background: #f0f0f0;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Gulf Imports</h1>
+            <p>June 2026 Closeout Report</p>
+        </div>
+        
+        <!-- Overview Metrics -->
+        <div class="overview">
+            <div class="metric-card">
+                <h3>NOS Delivery</h3>
+                <div class="metric-value">113%</div>
+                <div class="metric-subtitle">Exceeded Target</div>
+            </div>
+            <div class="metric-card">
+                <h3>Target MSU</h3>
+                <div class="metric-value">842</div>
+                <div class="metric-subtitle">Million Sales Units</div>
+            </div>
+            <div class="metric-card">
+                <h3>Shipped MSU</h3>
+                <div class="metric-value">951</div>
+                <div class="metric-subtitle">+109 MSU Above Target</div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="chart-section">
+            <h2>📊 Performance Analysis</h2>
+            
+            <div class="charts-grid">
+                <!-- Performance by BU Chart -->
+                <div class="chart-container">
+                    <h3>Performance by Business Unit</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="buChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Performance by Market Chart -->
+                <div class="chart-container">
+                    <h3>Performance by Market</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Target vs Shipped by BU -->
+            <div class="chart-container">
+                <h3>Target vs Shipped - By Business Unit</h3>
+                <div class="chart-wrapper" style="height: 350px;">
+                    <canvas id="buComparisonChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Target vs Shipped by Market -->
+            <div class="chart-container">
+                <h3>Target vs Shipped - By Market</h3>
+                <div class="chart-wrapper" style="height: 350px;">
+                    <canvas id="marketComparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Data as of June 2026 | Gulf Imports Closeout Report</p>
+        </div>
+    </div>
+    
+    <script>
+        // Chart colors
+        const chartColors = {
+            primary: '#00b4d8',
+            secondary: '#0096c7',
+            success: '#06d6a0',
+            warning: '#ffd60a',
+            danger: '#ef476f'
+        };
+        
+        // Chart.js default options
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        
+        // 1. Performance by BU - Progress Chart
+        const buCtx = document.getElementById('buChart').getContext('2d');
+        new Chart(buCtx, {
+            type: 'bar',
+            data: {
+                labels: ['LND', 'FE', 'Home', 'BBY', 'Fem', 'Hair', 'Shave', 'Appl.', 'Oral', 'PHC'],
+                datasets: [{
+                    label: 'Progress %',
+                    data: [130, 100, 250, 160, 85, 27, 97, 570, 93, 130],
+                    backgroundColor: [
+                        '#06d6a0', '#06d6a0', '#06d6a0', '#06d6a0', '#ffd60a',
+                        '#ef476f', '#ffd60a', '#06d6a0', '#ffd60a', '#06d6a0'
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.x + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // 2. Performance by Market - Progress Chart
+        const marketCtx = document.getElementById('marketChart').getContext('2d');
+        new Chart(marketCtx, {
+            type: 'bar',
+            data: {
+                labels: ['UAE', 'KW', 'OM', 'QA', 'BH'],
+                datasets: [{
+                    label: 'Progress %',
+                    data: [111, 140, 148, 43, 180],
+                    backgroundColor: [
+                        '#00b4d8', '#00b4d8', '#00b4d8', '#ef476f', '#00b4d8'
+                    ],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // 3. Target vs Shipped by BU
+        const buComparisonCtx = document.getElementById('buComparisonChart').getContext('2d');
+        new Chart(buComparisonCtx, {
+            type: 'bar',
+            data: {
+                labels: ['LND', 'FE', 'Home', 'BBY', 'Fem', 'Hair', 'Shave', 'Appl.', 'Oral', 'PHC'],
+                datasets: [
+                    {
+                        label: 'Target MSU',
+                        data: [114, 4, 13, 78, 148, 48, 330, 0.1, 29, 79],
+                        backgroundColor: '#0096c7',
+                        borderRadius: 8
+                    },
+                    {
+                        label: 'Shipped MSU',
+                        data: [147, 4, 32, 128, 124, 13, 319, 57, 27, 101],
+                        backgroundColor: '#06d6a0',
+                        borderRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'MSU'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // 4. Target vs Shipped by Market
+        const marketComparisonCtx = document.getElementById('marketComparisonChart').getContext('2d');
+        new Chart(marketComparisonCtx, {
+            type: 'bar',
+            data: {
+                labels: ['UAE', 'KW', 'OM', 'QA', 'BH'],
+                datasets: [
+                    {
+                        label: 'Target MSU',
+                        data: [518, 104, 97, 98, 24],
+                        backgroundColor: '#0096c7',
+                        borderRadius: 8
+                    },
+                    {
+                        label: 'Shipped MSU',
+                        data: [577, 145, 144, 42, 43],
+                        backgroundColor: '#06d6a0',
+                        borderRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'MSU'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
