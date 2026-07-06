@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gulf Imports June '26 Closeout</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
     <style>
         * {
             margin: 0;
@@ -164,7 +165,6 @@
             <div class="metric-card">
                 <h3>Target MSU</h3>
                 <div class="metric-value">842</div>
-                <div class="metric-subtitle">Million Sales Units</div>
             </div>
             <div class="metric-card">
                 <h3>Shipped MSU</h3>
@@ -218,6 +218,9 @@
     </div>
     
     <script>
+        // Enable plugin globally
+        Chart.register(ChartDataLabels);
+        
         // Chart colors
         const chartColors = {
             primary: '#00b4d8',
@@ -230,34 +233,70 @@
         // Chart.js default options
         Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
         
-        // 1. Performance by BU - Progress Chart
+        // 1. Performance by BU - Combined Chart (Line for Target, Bar for Achieved)
         const buCtx = document.getElementById('buChart').getContext('2d');
         new Chart(buCtx, {
             type: 'bar',
             data: {
                 labels: ['LND', 'FE', 'Home', 'BBY', 'Fem', 'Hair', 'Shave', 'Appl.', 'Oral', 'PHC'],
-                datasets: [{
-                    label: 'Progress %',
-                    data: [130, 100, 250, 160, 85, 27, 97, 570, 93, 130],
-                    backgroundColor: [
-                        '#06d6a0', '#06d6a0', '#06d6a0', '#06d6a0', '#ffd60a',
-                        '#ef476f', '#ffd60a', '#06d6a0', '#ffd60a', '#06d6a0'
-                    ],
-                    borderRadius: 8,
-                    borderSkipped: false
-                }]
+                datasets: [
+                    {
+                        label: 'Target %',
+                        data: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100],
+                        type: 'line',
+                        borderColor: '#0096c7',
+                        backgroundColor: 'transparent',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#0096c7',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        tension: 0.4,
+                        fill: false,
+                        order: 1
+                    },
+                    {
+                        label: 'Achieved %',
+                        data: [130, 100, 250, 160, 85, 27, 97, 570, 93, 130],
+                        backgroundColor: [
+                            '#06d6a0', '#06d6a0', '#06d6a0', '#06d6a0', '#ffd60a',
+                            '#ef476f', '#ffd60a', '#06d6a0', '#ffd60a', '#06d6a0'
+                        ],
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        order: 2,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 5
+                        }
+                    }
+                ]
             },
             options: {
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false },
+                    legend: { position: 'top' },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return context.parsed.x + '%';
+                                return context.dataset.label + ': ' + context.parsed.x + '%';
                             }
+                        }
+                    },
+                    datalabels: {
+                        color: '#333',
+                        font: {
+                            weight: 'bold',
+                            size: 11
+                        },
+                        formatter: function(value, context) {
+                            if (context.dataset.label === 'Achieved %') {
+                                return value + '%';
+                            }
+                            return '';
                         }
                     }
                 },
@@ -274,32 +313,68 @@
             }
         });
         
-        // 2. Performance by Market - Progress Chart
+        // 2. Performance by Market - Combined Chart (Line for Target, Bar for Achieved)
         const marketCtx = document.getElementById('marketChart').getContext('2d');
         new Chart(marketCtx, {
             type: 'bar',
             data: {
                 labels: ['UAE', 'KW', 'OM', 'QA', 'BH'],
-                datasets: [{
-                    label: 'Progress %',
-                    data: [111, 140, 148, 43, 180],
-                    backgroundColor: [
-                        '#00b4d8', '#00b4d8', '#00b4d8', '#ef476f', '#00b4d8'
-                    ],
-                    borderRadius: 8,
-                    borderSkipped: false
-                }]
+                datasets: [
+                    {
+                        label: 'Target %',
+                        data: [100, 100, 100, 100, 100],
+                        type: 'line',
+                        borderColor: '#0096c7',
+                        backgroundColor: 'transparent',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#0096c7',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        tension: 0.4,
+                        fill: false,
+                        order: 1
+                    },
+                    {
+                        label: 'Achieved %',
+                        data: [111, 140, 148, 43, 180],
+                        backgroundColor: [
+                            '#00b4d8', '#00b4d8', '#00b4d8', '#ef476f', '#00b4d8'
+                        ],
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        order: 2,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 5
+                        }
+                    }
+                ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false },
+                    legend: { position: 'top' },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return context.parsed.y + '%';
+                                return context.dataset.label + ': ' + context.parsed.y + '%';
                             }
+                        }
+                    },
+                    datalabels: {
+                        color: '#333',
+                        font: {
+                            weight: 'bold',
+                            size: 11
+                        },
+                        formatter: function(value, context) {
+                            if (context.dataset.label === 'Achieved %') {
+                                return value + '%';
+                            }
+                            return '';
                         }
                     }
                 },
@@ -316,7 +391,7 @@
             }
         });
         
-        // 3. Target vs Shipped by BU
+        // 3. Target vs Shipped by BU - Combined Chart with Data Labels
         const buComparisonCtx = document.getElementById('buComparisonChart').getContext('2d');
         new Chart(buComparisonCtx, {
             type: 'bar',
@@ -327,13 +402,29 @@
                         label: 'Target MSU',
                         data: [114, 4, 13, 78, 148, 48, 330, 0.1, 29, 79],
                         backgroundColor: '#0096c7',
-                        borderRadius: 8
+                        borderRadius: 8,
+                        type: 'line',
+                        borderColor: '#0096c7',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#0096c7',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        fill: false,
+                        tension: 0.4,
+                        order: 1
                     },
                     {
                         label: 'Shipped MSU',
                         data: [147, 4, 32, 128, 124, 13, 319, 57, 27, 101],
                         backgroundColor: '#06d6a0',
-                        borderRadius: 8
+                        borderRadius: 8,
+                        order: 2,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 5
+                        }
                     }
                 ]
             },
@@ -343,6 +434,19 @@
                 plugins: {
                     legend: {
                         position: 'top'
+                    },
+                    datalabels: {
+                        color: '#333',
+                        font: {
+                            weight: 'bold',
+                            size: 11
+                        },
+                        formatter: function(value, context) {
+                            if (context.dataset.label === 'Shipped MSU') {
+                                return Math.round(value);
+                            }
+                            return '';
+                        }
                     }
                 },
                 scales: {
@@ -357,7 +461,7 @@
             }
         });
         
-        // 4. Target vs Shipped by Market
+        // 4. Target vs Shipped by Market - Combined Chart with Data Labels
         const marketComparisonCtx = document.getElementById('marketComparisonChart').getContext('2d');
         new Chart(marketComparisonCtx, {
             type: 'bar',
@@ -368,13 +472,29 @@
                         label: 'Target MSU',
                         data: [518, 104, 97, 98, 24],
                         backgroundColor: '#0096c7',
-                        borderRadius: 8
+                        borderRadius: 8,
+                        type: 'line',
+                        borderColor: '#0096c7',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#0096c7',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        fill: false,
+                        tension: 0.4,
+                        order: 1
                     },
                     {
                         label: 'Shipped MSU',
                         data: [577, 145, 144, 42, 43],
                         backgroundColor: '#06d6a0',
-                        borderRadius: 8
+                        borderRadius: 8,
+                        order: 2,
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 5
+                        }
                     }
                 ]
             },
@@ -384,6 +504,19 @@
                 plugins: {
                     legend: {
                         position: 'top'
+                    },
+                    datalabels: {
+                        color: '#333',
+                        font: {
+                            weight: 'bold',
+                            size: 11
+                        },
+                        formatter: function(value, context) {
+                            if (context.dataset.label === 'Shipped MSU') {
+                                return Math.round(value);
+                            }
+                            return '';
+                        }
                     }
                 },
                 scales: {
